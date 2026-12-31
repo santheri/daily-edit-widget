@@ -32,7 +32,7 @@ button:hover{background:#ffffff26}
 #toast{position:fixed;top:54px;right:16px;z-index:60;background:#1d2148f0;border:1px solid #ffffff33;border-radius:14px;padding:13px 16px;display:none;max-width:300px;box-shadow:0 16px 44px #0009}
 #countdown{position:absolute;right:18px;top:64px;text-align:right;z-index:2;text-shadow:0 2px 14px #000}
 #countdown b{font-family:Georgia,serif;font-size:clamp(22px,5vw,38px);font-weight:500;display:block}
-#moon{position:absolute;right:9vw;top:15vh;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe9,#e8ddff 60%,#b9a8e8);box-shadow:0 0 60px #d9c8ff99;cursor:pointer;z-index:1}
+#uptimebox{position:absolute;left:18px;bottom:96px;z-index:2;text-shadow:0 2px 14px #000;max-width:320px}#uptimebox b{font-family:ui-monospace,monospace;font-size:clamp(15px,3.6vw,21px);display:block;margin:4px 0 9px}#memoryflash{font-family:Georgia,serif;font-size:15.5px;line-height:1.6}#moon{position:absolute;right:9vw;top:15vh;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe9,#e8ddff 60%,#b9a8e8);box-shadow:0 0 60px #d9c8ff99;cursor:pointer;z-index:1}
 .envelope{font-size:84px;text-align:center;cursor:pointer;transition:transform .5s}.envelope:hover{transform:scale(1.06) rotate(-2deg)}
 .letter{display:none;font-family:Georgia,serif;font-size:16.5px;line-height:1.85}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff14}
@@ -46,8 +46,8 @@ canvas#universe{width:100%;border-radius:14px;background:#080b26;cursor:pointer}
 #devname,#conn{display:none}#restart{padding:3px 8px!important}
 #icons{top:56px;left:8px;right:8px;grid-template-columns:repeat(4,1fr);gap:10px 4px}
 .icon{font-size:10.5px}.icon .glyph{width:50px;height:50px;font-size:23px}
-#moon{width:48px;height:48px;top:31vh;right:8vw}
-#countdown{top:auto;bottom:96px;left:14px;right:14px;text-align:center}
+#uptimebox{position:absolute;left:18px;bottom:96px;z-index:2;text-shadow:0 2px 14px #000;max-width:320px}#uptimebox b{font-family:ui-monospace,monospace;font-size:clamp(15px,3.6vw,21px);display:block;margin:4px 0 9px}#memoryflash{font-family:Georgia,serif;font-size:15.5px;line-height:1.6}#moon{width:48px;height:48px;top:31vh;right:8vw}
+#countdown{top:auto;bottom:96px;left:14px;right:14px;text-align:center}#uptimebox{left:14px;right:14px;bottom:210px;max-width:none;text-align:center}
 #dock{bottom:10px;padding:7px 9px}#dock button{width:40px;height:40px;font-size:18px}
 .body{padding:15px 16px}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -62,7 +62,7 @@ canvas#universe{width:100%;border-radius:14px;background:#080b26;cursor:pointer}
  <button id="restart" style="padding:4px 11px;font-size:12px">Restart</button></div>
  <div id="moon" title="the moon"></div>
  <div id="countdown"><span id="cdlabel">Until our next chapter</span><b id="cd">—</b><span id="cdmsg"></span></div>
- <div id="icons"></div><div id="dock"></div>
+ <div id="uptimebox"><div>Relationship uptime</div><b id="uptime">—</b><div><button id="takemeback">Take me back.</button></div><p id="memoryflash"></p></div><div id="icons"></div><div id="dock"></div>
 </div>
 <div id="toast"></div>
 <script>
@@ -76,9 +76,9 @@ sizeStars();addEventListener('resize',sizeStars);
 /* boot */
 const bootLines=["Initializing Ctrl+Us v2027.0...","[OK] Importing memories from 2026","[OK] Loading endless conversations","[OK] Restoring silly fights","[OK] Installing boyfriend privileges","[OK] Establishing emotional connection","[OK] Removing the just-friends restriction","[OK] Allocating unlimited affection","Checking compatibility...","Compatibility confirmed.","User detected: Saurav","Access level: My favourite human","Licence expiry: Never","Welcome to another year of us."];
 let bootTimer;
-function boot(){ $('#desktop').style.display='none';$('#boot').style.display='flex';$('#bootlines').innerHTML='';
+function boot(){ $('#skip').textContent='Skip boot →'; $('#desktop').style.display='none';$('#boot').style.display='flex';$('#bootlines').innerHTML='';
  let i=0;clearInterval(bootTimer);
- bootTimer=setInterval(()=>{ if(i>=bootLines.length){clearInterval(bootTimer);setTimeout(enter,650);return}
+ bootTimer=setInterval(()=>{ if(i>=bootLines.length){clearInterval(bootTimer);$('#skip').textContent='Enter Ctrl+Us →';return}
   const d=document.createElement('div');d.innerHTML=bootLines[i].replace('[OK]','<span class="ok">[OK]</span>');
   $('#bootlines').appendChild(d);i++ },340); }
 function enter(){clearInterval(bootTimer);$('#boot').style.display='none';$('#desktop').style.display='block';
@@ -96,7 +96,7 @@ let achieved=false;function achieve(){if(!achieved){achieved=true;setTimeout(()=
 const target=new Date('2027-01-01T00:00:00+05:30');
 function cd(){const now=new Date(),diff=target-now;
  if(diff<=0){$('#cd').textContent='2027';$('#cdlabel').textContent='Ctrl+Us v2027.0';
-  $('#cdmsg').textContent='New year. Same favourite person. A whole new chapter of us.';fireworks();return}
+  $('#cdmsg').textContent='New year. Same favourite person.';fireworks();return}
  const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
  $('#cd').textContent=`${d}d ${h}h ${m}m ${s}s`;}
 cd();setInterval(cd,1000);
@@ -284,5 +284,24 @@ makeWindow(apps[7],`<h2>The New Year Letter</h2><div class="envelope" id="env">�
 <p>Happy New Year, baby.</p>
 <p>With love,<br>Santheri</p></div>`);
 $('#env').onclick=()=>{$('#env').style.display='none';$('#letterbody').style.display='block';fireworks()};
+
+/* relationship uptime — start: somewhere around October 2026 (set exact date here) */
+const TOGETHER_SINCE=new Date('2026-10-01T00:00:00+05:30');
+function uptime(){let d=Math.floor((Date.now()-TOGETHER_SINCE)/1000);
+ const days=Math.floor(d/86400);d%=86400;const h=Math.floor(d/3600),m=Math.floor(d/60)%60,sec=d%60;
+ $('#uptime').textContent=`${days} days, ${h}h ${m}m ${sec}s`;}
+uptime();setInterval(uptime,1000);
+const flashes=['October 2025: an internship, and a boy I was sure was really introverted.',
+ 'Endless conversations that never seemed to run out.',
+ 'Just friends. Apparently.',
+ 'Somewhere around October, my heart filed a bug report: feelings detected.',
+ 'The confession — the day the just-friends restriction was removed.',
+ 'Ordinary moments that felt special just because you were there.',
+ 'Silly fights, random stories, and rants about absolutely anything.',
+ 'Your energy matching mine, every single time.'];
+let lastFlash=-1;
+$('#takemeback').onclick=()=>{let i;do{i=Math.floor(Math.random()*flashes.length)}while(i===lastFlash);
+ lastFlash=i;$('#memoryflash').textContent='✦ '+flashes[i];};
+
 boot();
 </script></body></html>
