@@ -93,14 +93,14 @@ $('#clock').onclick=()=>toast('My favourite time is time spent with you.');
 $('#moon').onclick=()=>{toast('Secret: somewhere between October and forever, you became my favourite notification.');achieve()};
 let achieved=false;function achieve(){if(!achieved){achieved=true;setTimeout(()=>toast('🏆 Achievement unlocked: You found another reason why I love you.'),600)}}
 /* countdown */
-const target=new Date('2027-01-01T00:00:00+05:30');
+const target=new Date('2027-01-01T00:00:00+05:30');let fwDone=false;
 function cd(){const now=new Date(),diff=target-now;
  if(diff<=0){$('#cd').textContent='2027';$('#cdlabel').textContent='Ctrl+Us v2027.0';
   $('#cdmsg').textContent='New year. Same favourite person.';fireworks();return}
  const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
  $('#cd').textContent=`${d}d ${h}h ${m}m ${s}s`;}
 cd();setInterval(cd,1000);
-let fwDone=false;function fireworks(){if(fwDone)return;fwDone=true;
+function fireworks(){if(fwDone)return;fwDone=true;
  for(let i=0;i<70;i++){const p=document.createElement('div');p.textContent='✦';
   p.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-20px;color:${['#ffd7ec','#c9b8ff','#fff3c9'][i%3]};z-index:5;transition:all ${2.4+Math.random()*2}s ease-in;font-size:${12+Math.random()*16}px`;
   document.body.appendChild(p);requestAnimationFrame(()=>{p.style.top=(55+Math.random()*40)+'vh';p.style.opacity='0'});
