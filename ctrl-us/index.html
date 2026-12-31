@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ctrl+Us — An operating system for our little universe</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fdf7ff}
+body{background:radial-gradient(1200px 700px at 75% -10%,#3b2a63,transparent),radial-gradient(900px 600px at 10% 110%,#233a6b,transparent),linear-gradient(160deg,#070b24,#141033 55%,#241038)}
+#stars{position:fixed;inset:0;pointer-events:none}
+#boot{position:fixed;inset:0;background:#05071a;display:flex;flex-direction:column;justify-content:center;padding:8vw;z-index:50;font-family:ui-monospace,Menlo,monospace;font-size:clamp(13px,2.6vw,17px);line-height:1.9}
+#boot .ok{color:#9fe8c1}#boot h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(34px,8vw,64px);margin:0 0 18px;color:#ffd7ec;text-shadow:0 0 30px #b388ff88}
+button{cursor:pointer;border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:99px;padding:8px 16px;font:inherit}
+button:hover{background:#ffffff26}
+#skip{position:absolute;right:24px;bottom:24px}
+#desktop{position:fixed;inset:0;display:none}
+#menubar{height:42px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#0d102acc;backdrop-filter:blur(14px);font-size:13px;position:relative;z-index:30}
+#menubar .sp{flex:1}.clickable{cursor:pointer}
+#icons{position:absolute;top:58px;left:16px;display:grid;grid-template-columns:repeat(2,86px);gap:14px;z-index:2}
+.icon{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-shadow:0 1px 8px #000}
+.icon .glyph{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#ffffff2b,#ffffff0d);border:1px solid #ffffff30;box-shadow:0 8px 24px #0006}
+#dock{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;padding:9px 12px;border-radius:22px;background:#141736b8;backdrop-filter:blur(16px);border:1px solid #ffffff26;z-index:30;max-width:96vw;overflow-x:auto}
+#dock button{width:46px;height:46px;border-radius:14px;font-size:21px;padding:0;flex:none}
+.window{position:absolute;width:min(620px,94vw);max-height:82vh;display:none;flex-direction:column;background:#171a38f2;border:1px solid #ffffff2e;border-radius:18px;box-shadow:0 24px 70px #000a;backdrop-filter:blur(18px);overflow:hidden}
+.titlebar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#ffffff10;cursor:move;user-select:none;font-size:13.5px}
+.dot{width:12px;height:12px;border-radius:50%;border:none;padding:0}
+.body{padding:18px 20px;overflow:auto;line-height:1.65;font-size:15px}
+.body h2{font-family:Georgia,serif;font-weight:500;margin:.2em 0 .5em}
+.term{background:#070a1e;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;white-space:pre-wrap;min-height:300px}
+.term input{background:none;border:none;outline:none;color:#ffd7ec;font:inherit;width:70%}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chips button{font-size:12px;padding:5px 11px}
+.folder{padding:10px 12px;border-radius:12px;background:#ffffff0d;margin:8px 0;cursor:pointer}
+.folder:hover{background:#ffffff1c}
+#toast{position:fixed;top:54px;right:16px;z-index:60;background:#1d2148f0;border:1px solid #ffffff33;border-radius:14px;padding:13px 16px;display:none;max-width:300px;box-shadow:0 16px 44px #0009}
+#countdown{position:absolute;right:18px;top:64px;text-align:right;z-index:2;text-shadow:0 2px 14px #000}
+#countdown b{font-family:Georgia,serif;font-size:clamp(22px,5vw,38px);font-weight:500;display:block}
+#moon{position:absolute;right:9vw;top:15vh;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe9,#e8ddff 60%,#b9a8e8);box-shadow:0 0 60px #d9c8ff99;cursor:pointer;z-index:1}
+.envelope{font-size:84px;text-align:center;cursor:pointer;transition:transform .5s}.envelope:hover{transform:scale(1.06) rotate(-2deg)}
+.letter{display:none;font-family:Georgia,serif;font-size:16.5px;line-height:1.85}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff14}
+.check input{margin-top:4px;accent-color:#e79ac2}.done span{text-decoration:line-through;opacity:.55}
+canvas#universe{width:100%;border-radius:14px;background:#080b26;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-family:ui-monospace,monospace;font-size:13.5px}
+.affbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 16px;border-radius:14px}
+#affmsg{margin-top:14px;font-family:Georgia,serif;font-size:17px;line-height:1.7;min-height:60px}
+@media(max-width:640px){.window{left:3vw!important;top:52px!important;width:94vw;max-height:calc(100vh - 140px)}
+#icons{grid-template-columns:repeat(4,74px)}#countdown{top:auto;bottom:92px;right:14px}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hug{display:inline-block;font-size:52px;animation:floaty 1.2s ease-in-out infinite}
+</style></head><body>
+<canvas id="stars"></canvas>
+<div id="boot"><h1>Ctrl+Us</h1><div id="bootlines"></div><button id="skip">Skip boot →</button></div>
+<div id="desktop">
+ <div id="menubar"><b>Ctrl+Us</b><span class="clickable" id="devname">Developer: Santheri</span>
+ <span class="sp"></span><span id="conn">Connected to my favourite human</span>
+ <span class="clickable" id="battery">♥ 100%</span><span class="clickable" id="clock"></span>
+ <button id="restart" style="padding:4px 11px;font-size:12px">Restart</button></div>
+ <div id="moon" title="the moon"></div>
+ <div id="countdown"><span id="cdlabel">Until our next chapter</span><b id="cd">—</b><span id="cdmsg"></span></div>
+ <div id="icons"></div><div id="dock"></div>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4200)}
+/* starfield */
+const sc=$('#stars'),sx=sc.getContext('2d');let starArr=[];
+function sizeStars(){sc.width=innerWidth;sc.height=innerHeight;starArr=Array.from({length:170},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.5+.3,p:Math.random()*6.28}))}
+sizeStars();addEventListener('resize',sizeStars);
+(function drawStars(t){sx.clearRect(0,0,sc.width,sc.height);for(const s of starArr){sx.globalAlpha=.35+.55*Math.abs(Math.sin(t/1400+s.p));sx.fillStyle='#ffeef8';sx.beginPath();sx.arc(s.x,s.y,s.r,0,7);sx.fill()}requestAnimationFrame(drawStars)})(0);
+/* boot */
+const bootLines=["Initializing Ctrl+Us v2027.0...","[OK] Importing memories from 2026","[OK] Loading endless conversations","[OK] Restoring silly fights","[OK] Installing boyfriend privileges","[OK] Establishing emotional connection","[OK] Removing the just-friends restriction","[OK] Allocating unlimited affection","Checking compatibility...","Compatibility confirmed.","User detected: Saurav","Access level: My favourite human","Licence expiry: Never","Welcome to another year of us."];
+let bootTimer;
+function boot(){ $('#desktop').style.display='none';$('#boot').style.display='flex';$('#bootlines').innerHTML='';
+ let i=0;clearInterval(bootTimer);
+ bootTimer=setInterval(()=>{ if(i>=bootLines.length){clearInterval(bootTimer);setTimeout(enter,650);return}
+  const d=document.createElement('div');d.innerHTML=bootLines[i].replace('[OK]','<span class="ok">[OK]</span>');
+  $('#bootlines').appendChild(d);i++ },340); }
+function enter(){clearInterval(bootTimer);$('#boot').style.display='none';$('#desktop').style.display='block';
+ setTimeout(()=>toast('Reminder: Your girlfriend loves you.'),9000);}
+$('#skip').onclick=enter;$('#restart').onclick=boot;
+/* clock + easter eggs */
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+tick();setInterval(tick,20000);
+$('#battery').onclick=()=>toast('Powered by thoughts of you.');
+$('#devname').onclick=()=>toast('Built with love. Literally.');
+$('#clock').onclick=()=>toast('My favourite time is time spent with you.');
+$('#moon').onclick=()=>{toast('Secret: somewhere between October and forever, you became my favourite notification.');achieve()};
+let achieved=false;function achieve(){if(!achieved){achieved=true;setTimeout(()=>toast('🏆 Achievement unlocked: You found another reason why I love you.'),600)}}
+/* countdown */
+const target=new Date('2027-01-01T00:00:00+05:30');
+function cd(){const now=new Date(),diff=target-now;
+ if(diff<=0){$('#cd').textContent='2027';$('#cdlabel').textContent='Ctrl+Us v2027.0';
+  $('#cdmsg').textContent='New year. Same favourite person. A whole new chapter of us.';fireworks();return}
+ const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
+ $('#cd').textContent=`${d}d ${h}h ${m}m ${s}s`;}
+cd();setInterval(cd,1000);
+let fwDone=false;function fireworks(){if(fwDone)return;fwDone=true;
+ for(let i=0;i<70;i++){const p=document.createElement('div');p.textContent='✦';
+  p.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-20px;color:${['#ffd7ec','#c9b8ff','#fff3c9'][i%3]};z-index:5;transition:all ${2.4+Math.random()*2}s ease-in;font-size:${12+Math.random()*16}px`;
+  document.body.appendChild(p);requestAnimationFrame(()=>{p.style.top=(55+Math.random()*40)+'vh';p.style.opacity='0'});
+  setTimeout(()=>p.remove(),5200)}}
+/* windows */
+const apps=[
+ {id:'terminal',name:'Terminal',glyph:'⌨️'},{id:'memories',name:'Memory Archive',glyph:'🗂️'},
+ {id:'changelog',name:'Changelog',glyph:'📋'},{id:'universe',name:'Our Universe',glyph:'🌌'},
+ {id:'saurav',name:'Saurav.exe',glyph:'💜'},{id:'bucket',name:'2027 Bucket List',glyph:'✨'},
+ {id:'emergency',name:'Emergency Affection',glyph:'🫂'},{id:'letter',name:'New Year Letter',glyph:'💌'}];
+let zTop=10;
+function makeWindow(app,inner){
+ const w=document.createElement('section');w.className='window';w.id='win-'+app.id;
+ w.style.left=(12+Math.random()*16)+'vw';w.style.top=(70+Math.random()*50)+'px';w.style.zIndex=++zTop;
+ w.innerHTML=`<div class="titlebar"><button class="dot" style="background:#ff8fab" aria-label="close"></button>
+ <button class="dot" style="background:#ffd166"></button><button class="dot" style="background:#95e1b3"></button>
+ <b>${app.glyph} ${app.name}</b></div><div class="body">${inner}</div>`;
+ document.body.appendChild(w);
+ w.querySelector('.dot').onclick=()=>w.style.display='none';
+ w.addEventListener('pointerdown',()=>w.style.zIndex=++zTop);
+ const bar=w.querySelector('.titlebar');let drag=null;
+ bar.addEventListener('pointerdown',e=>{if(e.target.classList.contains('dot'))return;
+  drag={x:e.clientX-w.offsetLeft,y:e.clientY-w.offsetTop};bar.setPointerCapture(e.pointerId)});
+ bar.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,e.clientX-drag.x)+'px';w.style.top=Math.max(44,e.clientY-drag.y)+'px'}});
+ bar.addEventListener('pointerup',()=>drag=null);
+ return w;}
+function openApp(id){const w=$('#win-'+id);w.style.display='flex';w.style.zIndex=++zTop;
+ if(id==='universe')drawUniverse();}
+for(const app of apps){
+ const b=document.createElement('button');b.className='icon';
+ b.innerHTML=`<span class="glyph">${app.glyph}</span>${app.name}`;b.onclick=()=>openApp(app.id);
+ $('#icons').appendChild(b);
+ const d=document.createElement('button');d.textContent=app.glyph;d.title=app.name;d.onclick=()=>openApp(app.id);
+ $('#dock').appendChild(d);}
+/* terminal */
+makeWindow(apps[0],`<div class="term" id="termout"></div>
+<div class="chips" id="chips"></div>`);
+const term=$('#termout');let hist=[],hi=0;
+const cmds={
+ help:()=>'Commands: help, whoami, love, kiss, hug, missme, memories, future, status, sudo breakup, bugs, update, wish, secret, clear',
+ whoami:()=>'My favourite human.',
+ love:()=>'Error: Love exceeds maximum integer capacity.',
+ kiss:()=>'Virtual kiss transmitted successfully. 💋',
+ hug:()=>'Deploying hug… <span class="hug">🫂</span> Delivered. No take-backs.',
+ missme:()=>'Probably more than you realise.',
+ memories:()=>{openApp('memories');return 'Opening memory archive…'},
+ future:()=>'365 new days. Infinite possibilities. One favourite person.',
+ status:()=>'Relationship connected. Heart full. Connection secure.',
+ 'sudo breakup':()=>'Permission denied. Try communicating instead.',
+ bugs:()=>'Girlfriend occasionally overthinks, misses you excessively and requires frequent hugs.',
+ update:()=>'You are already running the latest version of us.',
+ wish:()=>{openApp('letter');return 'Opening the New Year letter…'},
+ secret:()=>{achieve();return 'Hidden message: I would find you in every timeline, and choose you in all of them.'},
+ clear:()=>{term.innerHTML='';return ''},
+ hello:()=>'Hello, favourite human. 💜', hi:()=>'Hi baby. Type "help" — or just stay.',
+ 'i love you':()=>'I love you more. This is not up for debate.',
+ saurav:()=>'Saurav.exe is running at highest priority. Always.'};
+function termPrint(html){const d=document.createElement('div');d.innerHTML=html;term.appendChild(d);term.scrollTop=term.scrollHeight}
+function termPrompt(){const row=document.createElement('div');
+ row.innerHTML='<span style="color:#9fe8c1">saurav@ctrl-us</span>:<span style="color:#c9b8ff">~</span>$ ';
+ const inp=document.createElement('input');inp.autocomplete='off';inp.setAttribute('aria-label','terminal input');
+ row.appendChild(inp);term.appendChild(row);inp.focus();
+ inp.onkeydown=e=>{ if(e.key==='ArrowUp'){e.preventDefault();if(hi>0)inp.value=hist[--hi]||''}
+  if(e.key==='Enter'){const v=inp.value.trim();hist.push(v);hi=hist.length;inp.disabled=true;
+   runCmd(v);termPrompt();}};}
+function runCmd(v){const key=v.toLowerCase();
+ if(cmds[key]){const out=cmds[key]();if(out)termPrint(out)}
+ else if(key)termPrint(`Command not found: ${v}. But points for trying, cutie. Type "help".`);}
+for(const c of ['help','whoami','love','hug','missme','status','secret','wish']){
+ const b=document.createElement('button');b.textContent=c;
+ b.onclick=()=>{termPrint('<span style="color:#9fe8c1">saurav@ctrl-us</span>:~$ '+c);runCmd(c)};$('#chips').appendChild(b);}
+termPrint('Ctrl+Us Terminal — type "help" or tap a command.');
+termPrompt();
+/* memories */
+const stories={
+ 'How It Started':'October 2025. A HU internship, a new chapter, and a boy I was sure was really introverted. I had no idea the plot was about to change.',
+ 'Just Friends (Apparently)':'Just friends. Apparently. The system kept logging it that way for a while, even when the data clearly said otherwise.',
+ 'Endless Conversations':'Somewhere along the way, talking to you became the easiest part of my day. Rants, random stories, nothing and everything — the conversations simply never ran out.',
+ 'Somewhere Around October':'Around October 2026, something shifted. I kept asking myself: is this attraction, affection, comfort… or love? The answer kept coming back as: all of it, and it is him.',
+ 'The Confession':'Eventually we stopped pretending and confessed our feelings to each other. The just-friends restriction was removed from the system permanently.',
+ "How It's Going":'Your energy matches mine. Ordinary moments feel special with you. Somewhere in all of it, you became my person — and honestly, it is going beautifully.'};
+makeWindow(apps[1],`<h2>Our Story/</h2>`+Object.keys(stories).map(k=>
+ `<div class="folder" data-k="${k}">📁 ${k}</div>`).join('')+
+ `<div class="folder" id="hiddenfile">📄 things_i_dont_say_enough.txt</div><p id="story" style="font-family:Georgia,serif;font-size:16.5px"></p>`);
+document.querySelectorAll('#win-memories .folder[data-k]').forEach(f=>f.onclick=()=>{
+ $('#story').textContent=stories[f.dataset.k];});
+$('#hiddenfile').onclick=()=>{$('#story').textContent=
+ 'things I don’t say enough: thank you for matching my energy, for listening to every rant, and for making ordinary days feel like my favourite ones. I am really, really glad it was you.';achieve()};
+/* changelog */
+makeWindow(apps[2],`<h2>Ctrl+Us v2027.0</h2><p><i>Saurav Exclusive Edition · Licence: Lifetime · Developer: Santheri</i></p>
+<h3>New features</h3><ul><li>Official boyfriend privileges</li><li>Unlimited emotional support</li><li>Shared adventures</li><li>More hugs and kisses</li><li>A permanent partner for spontaneous plans</li></ul>
+<h3>Improvements</h3><ul><li>Communication</li><li>Emotional connection</li><li>Understanding each other</li><li>Making ordinary days special</li></ul>
+<h3>Known bugs</h3><ul><li>Excessive missing</li><li>Occasional overthinking</li><li>Endless ranting</li><li>Unnecessary arguments over silly things</li></ul>
+<h3>Upcoming features</h3><ul><li>More trips together</li><li>More late-night conversations</li><li>More photographs</li><li>More memories</li><li>Becoming better versions of ourselves together</li></ul>
+<p><b>Breaking changes:</b> None planned.</p>`);
+/* universe */
+makeWindow(apps[3],`<h2>Our Universe</h2><canvas id="universe" width="760" height="480"></canvas>
+<p id="starmap" style="font-family:Georgia,serif"></p>
+<p><i>Some stars are memories. Some are promises. And some are waiting for us to find them.</i></p>`);
+const namedStars=[
+ ['The day we met','October 2025. I thought you were the quiet one. The universe was quietly laughing.'],
+ ['Our endless conversations','Where hours disappeared and neither of us noticed.'],
+ ['The friendship','The foundation everything else was built on.'],
+ ['The realisation','Somewhere around October, my heart filed a bug report: feelings detected.'],
+ ['The confession','The day "just friends" was officially deprecated.'],
+ ['The comfort','Being myself around you, completely.'],
+ ['Our first New Year together','This one. Right now. My favourite way to start a year.'],
+ ['Everything yet to come','Trips, photographs, ordinary evenings — all of it, with you.']];
+let starPts=[];
+function drawUniverse(){const c=$('#universe');if(!c)return;const x=c.getContext('2d');
+ x.clearRect(0,0,c.width,c.height);starPts=[];
+ let seed=2027;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+ for(let i=0;i<90;i++){const px=rnd()*c.width,py=rnd()*c.height;
+  x.globalAlpha=.3+rnd()*.6;x.fillStyle='#e9e2ff';x.beginPath();x.arc(px,py,1.2,0,7);x.fill()}
+ x.globalAlpha=1;
+ namedStars.forEach((s,i)=>{const px=70+(i%4)*205+rnd()*40,py=80+Math.floor(i/4)*300+rnd()*50;
+  starPts.push({x:px,y:py,...{name:s[0],msg:s[1]}});
+  const g=x.createRadialGradient(px,py,0,px,py,26);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ffd7ec');g.addColorStop(1,'transparent');
+  x.fillStyle=g;x.beginPath();x.arc(px,py,26,0,7);x.fill();
+  x.fillStyle='#fff';x.font='13px sans-serif';x.textAlign='center';x.fillText(s[0],px,py+42)});
+ for(let i=0;i<14;i++){const px=rnd()*c.width,py=rnd()*c.height;
+  starPts.push({x:px,y:py,name:'Unnamed star',msg:'A memory we haven’t made yet. It is waiting for us.'});
+  x.fillStyle='#c9b8ff';x.beginPath();x.arc(px,py,2.4,0,7);x.fill()}
+ x.strokeStyle='#ffffff2e';x.beginPath();
+ starPts.slice(0,8).forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();}
+document.addEventListener('click',e=>{if(e.target.id!=='universe')return;
+ const r=e.target.getBoundingClientRect(),mx=(e.clientX-r.left)*760/r.width,my=(e.clientY-r.top)*480/r.height;
+ let best=null,bd=1e9;for(const p of starPts){const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p}}
+ if(best&&bd<3600)$('#starmap').textContent='✦ '+best.name+' — '+best.msg;});
+/* saurav.exe */
+const reasons=['Because I can be myself around you.','Because I can talk to you about absolutely anything.',
+ 'Because your presence makes ordinary moments feel special.','Because you match my energy.',
+ 'Because you make me feel comfortable.','Because somewhere along the way, you became my person.'];
+let ri=0;
+makeWindow(apps[4],`<h2>Saurav.exe</h2><div class="kv">
+<span>Process name</span><span>Saurav.exe</span><span>Role</span><span>Favourite human</span>
+<span>Priority</span><span>Highest</span><span>Background process</span><span>Always on my mind</span>
+<span>Compatibility</span><span>Exceptionally high</span><span>Comfort level</span><span>100%</span>
+<span>Replaceable</span><span>False</span></div>
+<p><button id="whyhim">Why him?</button></p><p id="reason" style="font-family:Georgia,serif;font-size:17px"></p>`);
+$('#whyhim').onclick=()=>{$('#reason').textContent=reasons[ri++%reasons.length]};
+/* bucket list */
+const defaults=['Watch a sunrise together.','Go on a spontaneous trip.','Try a new hobby together.',
+ 'Have a movie marathon.','Explore a new city.','Cook something together.','Take more candid photographs.',
+ 'Celebrate little achievements.','Have a completely unplanned day together.','Write letters to our future selves.',
+ 'End 2027 with even more beautiful memories.'];
+let bucket;try{bucket=JSON.parse(localStorage.getItem('ctrlus-bucket'))||null}catch(e){bucket=null}
+if(!bucket)bucket=defaults.map(t=>({t,done:false}));
+makeWindow(apps[5],`<h2>Our 2027 Bucket List</h2><div id="bucketlist"></div>
+<p><input id="newitem" placeholder="Add something for us…" style="padding:9px 13px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;width:68%">
+<button id="additem">Add</button></p>`);
+function renderBucket(){$('#bucketlist').innerHTML=bucket.map((b,i)=>
+ `<label class="check ${b.done?'done':''}"><input type="checkbox" data-i="${i}" ${b.done?'checked':''}><span>${b.t}</span></label>`).join('');
+ document.querySelectorAll('#bucketlist input').forEach(c=>c.onchange=()=>{
+  bucket[c.dataset.i].done=c.checked;saveBucket();renderBucket();});}
+function saveBucket(){try{localStorage.setItem('ctrlus-bucket',JSON.stringify(bucket))}catch(e){}}
+$('#additem').onclick=()=>{const v=$('#newitem').value.trim();if(v){bucket.push({t:v,done:false});$('#newitem').value='';saveBucket();renderBucket()}};
+renderBucket();
+/* emergency affection */
+const aff={'I need a hug.':'🫂 Sending the tightest virtual hug in the system. Hold on a second longer than usual — that part is from me.',
+ 'I miss you.':'I miss you too. Probably more than you realise, and definitely more than I admit out loud.',
+ 'I had a bad day.':'Come here. Bad days are allowed; carrying them alone is not. Rant to me, or say nothing — I am here either way.',
+ 'Make me smile.':'Reminder: somewhere out there is a girl who built you an entire operating system. That is how loved you are.',
+ 'Remind me that you love me.':'I love you. In every version, every update, every year. Licence expiry: never.'};
+makeWindow(apps[6],`<h2>Emergency Affection</h2><p>For whenever you miss me.</p>`+
+ Object.keys(aff).map(k=>`<button class="affbtn" data-k="${k}">${k}</button>`).join('')+
+ `<div id="affmsg"></div>`);
+document.querySelectorAll('.affbtn').forEach(b=>b.onclick=()=>{$('#affmsg').textContent=aff[b.dataset.k]});
+/* letter */
+makeWindow(apps[7],`<h2>The New Year Letter</h2><div class="envelope" id="env">💌</div>
+<p style="text-align:center;opacity:.75">Tap the envelope, baby.</p>
+<div class="letter" id="letterbody">
+<p>To my favourite unexpected plot twist of 2026,</p>
+<p>It’s funny how someone I met during an entirely different chapter of my life slowly became such an important part of my everyday existence.</p>
+<p>Somewhere between our endless conversations, random stories, silly fights and all those little moments, you became my person.</p>
+<p>I didn’t see it coming. And perhaps that’s what makes it even more beautiful.</p>
+<p>I don’t know everything that 2027 has in store for us. But I hope it has more laughter, spontaneous adventures, sleepy conversations, tight hugs and ordinary evenings that somehow become extraordinary because we’re together.</p>
+<p>I hope we grow individually, grow together, learn more about each other and continue finding little reasons to choose each other.</p>
+<p>My favourite part of entering 2027 is that I’m taking my favourite person from 2026 with me.</p>
+<p>Here’s to another year of us.</p>
+<p>Happy New Year, baby.</p>
+<p>With love,<br>Santheri</p></div>`);
+$('#env').onclick=()=>{$('#env').style.display='none';$('#letterbody').style.display='block';fireworks()};
+boot();
+</script></body></html>
