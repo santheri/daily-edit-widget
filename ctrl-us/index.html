@@ -285,8 +285,8 @@ makeWindow(apps[7],`<h2>The New Year Letter</h2><div class="envelope" id="env">�
 <p>With love,<br>Santheri</p></div>`);
 $('#env').onclick=()=>{$('#env').style.display='none';$('#letterbody').style.display='block';fireworks()};
 
-/* relationship uptime — start: somewhere around October 2026 (set exact date here) */
-const TOGETHER_SINCE=new Date('2026-10-01T00:00:00+05:30');
+/* relationship uptime — start: 25 Nov 2026, around 4 AM IST */
+const TOGETHER_SINCE=new Date('2026-11-25T04:00:00+05:30');
 function uptime(){let d=Math.floor((Date.now()-TOGETHER_SINCE)/1000);
  const days=Math.floor(d/86400);d%=86400;const h=Math.floor(d/3600),m=Math.floor(d/60)%60,sec=d%60;
  $('#uptime').textContent=`${days} days, ${h}h ${m}m ${sec}s`;}
